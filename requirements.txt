@@ -1,0 +1,9 @@
+numpy
+pandas
+scipy
+opencv-python
+pillow
+pycocotools
+torch
+torchvision
+detectron2 @ git+https://github.com/facebookresearch/detectron2.git

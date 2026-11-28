@@ -1,0 +1,13 @@
+# 12 VISOR val videos, 11 participants, all 50 fps (selection: src/download.py select_cohort)
+P01_107
+P03_120
+P06_106
+P07_103
+P07_110
+P09_106
+P22_107
+P25_101
+P26_108
+P27_105
+P30_110
+P37_102
