@@ -32,7 +32,8 @@ Paths are set by environment variables: `P28_WORK` (outputs, default `/kaggle/wo
 | `src/metrics.py` | COCO AP, hand matching, contact accuracy, H+ / H−, false-positive rate | Sec 6.1 |
 | `src/controls.py` | Gate 1 checks | Sec 6.4, Gate 1 |
 | `src/inference.py` | runs a detector on every swept frame at every exposure | Sec 5.3 |
-| `src/infer_100doh.py` | family (a): 100DOH, plus Gate 1 comparison with EPIC's released detections | Sec 5.2 |
+| `src/infer_hands23.py` | family (a): Hands23, the proposal's fallback (100DOH weights are no longer downloadable) | Sec 5.2, risks |
+| `src/infer_100doh.py` | family (a) as proposed: 100DOH + Gate 1 comparison with EPIC's released detections; kept for when the weights are available | Sec 5.2 |
 | `src/infer_visorhos.py` | family (b): VISOR-HOS PointRend (hos and active models) | Sec 5.2 |
 | `src/evaluate.py` | metrics per method and exposure, video bootstrap CIs, rank analysis, detector controls | Sec 6.1–6.2 |
 | `src/train_frcnn.py` | family (c): Faster R-CNN fine-tuned at 640 px; side and contact folded into the class | Sec 5.2 |
@@ -44,6 +45,7 @@ Paths are set by environment variables: `P28_WORK` (outputs, default `/kaggle/wo
 - EPIC-KITCHENS VISOR annotations and EPIC-KITCHENS-100 frames (non-commercial licence).
 - [VISOR-HOS](https://github.com/epic-kitchens/VISOR-HOS): COCO conversion script and PointRend weights, used unchanged.
 - [epic-kitchens-download-scripts](https://github.com/epic-kitchens/epic-kitchens-download-scripts).
+- [Hands23 detector](https://github.com/EvaCheng-cty/hands23_detector), Cheng et al. NeurIPS 2023, released weights.
 - 100DOH hand–object detector, Shan et al. CVPR 2020. Run through the pure-PyTorch port
   [hand_object_detector_pytorch](https://github.com/larsrpe/hand_object_detector_pytorch) (same weights), with a
   one-line fix to its `detect()` return value; the released code's CUDA ops do not build on current PyTorch.

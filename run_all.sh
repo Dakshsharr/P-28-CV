@@ -34,12 +34,13 @@ fi
 
 if [[ "$stage" == gpu || "$stage" == all ]]; then
   find_data
+  gather_predictions          # exposures already predicted in an earlier run are skipped
   log="$work/logs"; mkdir -p "$log"
   (CUDA_VISIBLE_DEVICES=0 python infer_visorhos.py hos && CUDA_VISIBLE_DEVICES=0 python infer_visorhos.py active) \
       > "$log/visorhos.log" 2>&1 &                     # family (b), GPU 0
-  CUDA_VISIBLE_DEVICES=1 python infer_100doh.py > "$log/100doh.log" 2>&1 &   # family (a), GPU 1
+  CUDA_VISIBLE_DEVICES=1 python infer_hands23.py > "$log/hands23.log" 2>&1 &  # family (a), GPU 1
   wait
-  tail -3 "$log/visorhos.log" "$log/100doh.log"
+  tail -n 5 "$log/visorhos.log" "$log/hands23.log" || true
   python evaluate.py
 fi
 
