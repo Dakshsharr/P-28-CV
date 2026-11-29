@@ -65,7 +65,23 @@ the join check in `controls.py` use seed 0; figure sampling uses seed 0.
 
 See `results/` (figures, tables, logs). Main table (hand AP@0.5 and contact accuracy, 95% video-bootstrap CI):
 
-RESULTS_TABLE
+| method | exposure | hand_AP50 | obj_AP50 | contact_acc | match_rate | phantom_contact_H+ | missed_contact_H- | side_acc | nohand_FP | hand AP % of N=1 | contact acc % of N=1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Faster R-CNN (ours) | 20 ms | 0.962 [0.94, 0.98] | 0.477 [0.44, 0.52] | 0.951 [0.94, 0.96] | 0.962 [0.94, 0.98] | 0.564 [0.41, 0.65] | 0.015 [0.01, 0.02] | 0.988 [0.98, 0.99] | 0.097 | 100% | 100% |
+| Faster R-CNN (ours) | 60 ms | 0.953 [0.93, 0.97] | 0.450 [0.40, 0.49] | 0.946 [0.93, 0.96] | 0.953 [0.93, 0.97] | 0.630 [0.50, 0.72] | 0.017 [0.01, 0.03] | 0.984 [0.98, 0.99] | 0.164 | 99% | 100% |
+| Faster R-CNN (ours) | 100 ms | 0.928 [0.89, 0.95] | 0.402 [0.35, 0.45] | 0.950 [0.94, 0.96] | 0.922 [0.89, 0.95] | 0.635 [0.55, 0.72] | 0.015 [0.01, 0.02] | 0.987 [0.98, 0.99] | 0.152 | 96% | 100% |
+| Faster R-CNN (ours) | 180 ms | 0.873 [0.82, 0.92] | 0.344 [0.29, 0.39] | 0.950 [0.94, 0.96] | 0.862 [0.81, 0.91] | 0.627 [0.52, 0.71] | 0.023 [0.02, 0.03] | 0.987 [0.98, 0.99] | 0.158 | 91% | 100% |
+| Faster R-CNN (ours) | 300 ms | 0.808 [0.74, 0.87] | 0.279 [0.22, 0.32] | 0.941 [0.92, 0.96] | 0.794 [0.73, 0.86] | 0.700 [0.59, 0.78] | 0.031 [0.02, 0.04] | 0.985 [0.98, 0.99] | 0.139 | 84% | 99% |
+| VISOR-HOS | 20 ms | 0.969 [0.96, 0.98] | 0.452 [0.38, 0.53] | 0.961 [0.95, 0.97] | 0.967 [0.95, 0.98] | 0.160 [0.11, 0.21] | 0.031 [0.02, 0.04] | 0.991 [0.98, 1.00] | 0.073 | 100% | 100% |
+| VISOR-HOS | 60 ms | 0.949 [0.94, 0.97] | 0.408 [0.34, 0.48] | 0.943 [0.93, 0.95] | 0.949 [0.93, 0.97] | 0.298 [0.26, 0.35] | 0.042 [0.03, 0.05] | 0.992 [0.99, 1.00] | 0.097 | 98% | 98% |
+| VISOR-HOS | 100 ms | 0.917 [0.89, 0.95] | 0.370 [0.30, 0.43] | 0.930 [0.91, 0.94] | 0.915 [0.88, 0.94] | 0.384 [0.34, 0.43] | 0.052 [0.04, 0.07] | 0.988 [0.98, 0.99] | 0.103 | 95% | 97% |
+| VISOR-HOS | 180 ms | 0.846 [0.80, 0.89] | 0.291 [0.22, 0.37] | 0.920 [0.91, 0.93] | 0.833 [0.78, 0.88] | 0.420 [0.35, 0.51] | 0.064 [0.06, 0.08] | 0.990 [0.98, 1.00] | 0.085 | 87% | 96% |
+| VISOR-HOS | 300 ms | 0.766 [0.70, 0.82] | 0.241 [0.17, 0.31] | 0.915 [0.89, 0.94] | 0.749 [0.67, 0.82] | 0.453 [0.36, 0.58] | 0.068 [0.05, 0.09] | 0.990 [0.98, 1.00] | 0.073 | 79% | 95% |
+
+Families completed: VISOR-HOS (b) and our Faster R-CNN (c). Family (a) was not completed: the 100DOH weights are no longer
+downloadable, and the Hands23 fallback (`src/infer_hands23.py`) did not finish before the deadline. Spearman ρ between the
+benchmark ranking (hand AP at 20 ms) and the ranking at each blurred exposure is −1 for both hand AP and contact accuracy
+(`results/rank.csv`). Bootstrap CIs use 50 video-level resamples (`P28_BOOT=50`).
 
 Gate 1: N = 1 frames bit-identical to the released frames (1,981/1,981); VISOR→EPIC frame join correct (300/300);
 blur index monotonic in N (hand-crop Laplacian variance 574 → 74). VISOR-annotated frames are sharper than the frames

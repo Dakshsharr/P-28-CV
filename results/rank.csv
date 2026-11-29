@@ -1,0 +1,9 @@
+metric,N,rho,same_winner,P_winner_changes_any_N
+hand_AP50,3,-0.9999999999999999,False,0.78
+hand_AP50,5,-0.9999999999999999,False,0.78
+hand_AP50,9,-0.9999999999999999,False,0.78
+hand_AP50,15,-0.9999999999999999,False,0.78
+contact_acc,3,-0.9999999999999999,False,1.0
+contact_acc,5,-0.9999999999999999,False,1.0
+contact_acc,9,-0.9999999999999999,False,1.0
+contact_acc,15,-0.9999999999999999,False,1.0

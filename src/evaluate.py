@@ -6,7 +6,7 @@ results/hands_<method>.csv per GT hand x N: matched / contact outcome joined wit
 results/detector_controls.json  static-scene and no-hand controls
 """
 import os
-from multiprocessing import Pool
+from multiprocessing import get_context
 
 import numpy as np
 import pandas as pd
@@ -95,11 +95,12 @@ def _resample(seed):
 
 
 def rank_table(df):
-    rows = []
+    """Arm C: Spearman rho between the benchmark ranking (hand AP at N = 1) and the ranking by each metric at N."""
     families = [m for m in df.method.unique() if m != "visorhos_active"]
+    base = df[df.N == 1].set_index("method").loc[families, "hand_AP50"]
+    rows = []
     for metric in RANK_METRICS:
-        base = df[df.N == 1].set_index("method").loc[families, metric]
-        for n in EXPOSURES[1:]:
+        for n in EXPOSURES:
             cur = df[df.N == n].set_index("method").loc[families, metric]
             rows.append({"metric": metric, "N": n, "rho": spearmanr(base, cur).statistic,
                          "same_winner": base.idxmax() == cur.idxmax()})
@@ -146,11 +147,16 @@ def main():
     RESULTS.mkdir(parents=True, exist_ok=True)
     (GT_HOS, _), (GT_ACTIVE, _) = load_gt("hos"), load_gt("active")
     VIDEOS = sorted({video_of(im["file_name"]) for im in GT_HOS["images"]})
-    PREDS = {(m, n): load_predictions(m, n) for m in methods() for n in EXPOSURES}
+    found = methods()
+    print("prediction sets found:", sorted(p.name for p in (WORK / "predictions").iterdir()) if (WORK / "predictions").exists()
+          else "none", "| complete (all 5 exposures):", found, flush=True)
+    if not found:
+        raise SystemExit("no complete prediction set in " + str(WORK / "predictions"))
+    PREDS = {(m, n): load_predictions(m, n) for m in found for n in EXPOSURES}
     nohand_files = load_json(SWEEP / "no_hand.json")
 
     point = evaluate_all(VIDEOS, PREDS, GT_HOS, GT_ACTIVE, nohand_files)
-    with Pool() as pool:
+    with get_context("fork").Pool() as pool:
         boot = pd.concat(pool.map(_resample, range(B)))
     metrics = [c for c in point.columns if c in boot.columns and c not in ("method", "N", "n_hands", "n_matched")]
     ci = boot.groupby(["method", "N"])[metrics].quantile([0.025, 0.975]).unstack()

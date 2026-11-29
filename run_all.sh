@@ -14,7 +14,7 @@ find_data() {   # on Kaggle, prepared data arrives as the data notebook's output
 
 gather_predictions() {   # predictions made in earlier runs, attached as inputs
   mkdir -p "$work/predictions"
-  for d in $(find /kaggle/input -maxdepth 4 -type d -path '*/predictions/*' 2>/dev/null); do
+  for d in $(find /kaggle/input -type d -path '*/predictions/*' -not -path '*/predictions/*/*' 2>/dev/null); do
     [[ -d "$work/predictions/$(basename "$d")" ]] || cp -r "$d" "$work/predictions/"
   done
 }
