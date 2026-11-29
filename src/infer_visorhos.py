@@ -36,14 +36,15 @@ def build(mode):
 
 
 def detections(inst, mode):
+    """The active model has no side/contact heads, so those fields are None for it."""
     inst = inst.to("cpu")
     hands = inst[inst.pred_classes == 0]
     linked = hos_postprocessing(inst) if mode == "hos" else inst
     objects = linked[linked.pred_classes == 1] if len(linked) else None
+    sides = hands.pred_handsides.argmax(1).tolist() if hands.has("pred_handsides") else [None] * len(hands)
+    contacts = hands.pred_contacts.argmax(1).tolist() if hands.has("pred_contacts") else [None] * len(hands)
     out = [{"category_id": HAND, "bbox": xywh(*box), "score": score, "side": side, "contact": contact}
-           for box, score, side, contact in zip(hands.pred_boxes.tensor.tolist(), hands.scores.tolist(),
-                                                hands.pred_handsides.argmax(1).tolist(),
-                                                hands.pred_contacts.argmax(1).tolist())]
+           for box, score, side, contact in zip(hands.pred_boxes.tensor.tolist(), hands.scores.tolist(), sides, contacts)]
     if objects is not None:
         out += [{"category_id": OBJECT, "bbox": xywh(*box), "score": score, "side": None, "contact": None}
                 for box, score in zip(objects.pred_boxes.tensor.tolist(), objects.scores.tolist())]
