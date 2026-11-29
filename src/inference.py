@@ -10,6 +10,7 @@ from common import EXPOSURES, SWEEP, WORK, load_json, save_json
 
 
 LIMIT = int(os.environ.get("P28_LIMIT", 0))  # >0: quick smoke test on the first LIMIT frames
+ONLY = [int(n) for n in os.environ["P28_EXPOSURES"].split(",")] if os.environ.get("P28_EXPOSURES") else None
 
 
 def swept_frames():
@@ -23,6 +24,8 @@ def xywh(x1, y1, x2, y2):
 
 
 def run(method, predict, exposures=EXPOSURES):
+    """P28_EXPOSURES=1,3 restricts a run to some exposures, so two GPUs can share one method."""
+    exposures = ONLY or exposures
     frames = swept_frames()
     for n in exposures:
         out = WORK / "predictions" / method / f"N{n:02d}.json"
