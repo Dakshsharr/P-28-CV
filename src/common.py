@@ -63,6 +63,14 @@ def visor_items(raw):
     raise SystemExit(f"unexpected VISOR json layout, top-level keys: {list(raw)[:10]}")
 
 
+def load_gt(mode):
+    """Evaluation ground truth for the sweep. Zero-area boxes (a few VISOR glitches) cannot be matched even by
+    themselves, so they are dropped; the count is reported by controls.py."""
+    coco = load_json(SWEEP / f"val_{mode}.json")
+    keep = [a for a in coco["annotations"] if a["bbox"][2] > 0 and a["bbox"][3] > 0]
+    return {**coco, "annotations": keep}, len(coco["annotations"]) - len(keep)
+
+
 def scale_coco(coco, size, keep=None, rename=None):
     """Rescale boxes/polygons to `size`; optionally keep a subset of images and rename files."""
     w, h = size

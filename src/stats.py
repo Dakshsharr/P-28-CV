@@ -60,7 +60,7 @@ def hand_rows(coco, mapping):
                 x, y, w, h = int_box(a["bbox"])
                 lap, ten = sharpness(g[y:y + h, x:x + w]) if min(w, h) >= 8 else (np.nan, np.nan)
                 rows.append({"image_id": im["id"], "ann_id": a["id"], "video": vid, "N": n,
-                             "side": a.get("handside"), "contact": a.get("incontact"),
+                             "side": a.get("handside"), "contact": a.get("isincontact"),
                              "box_w": a["bbox"][2], "box_h": a["bbox"][3], "laplacian": lap, "tenengrad": ten,
                              "displacement": displacement(flows, n, (x, y, w, h))})
     return pd.DataFrame(rows)

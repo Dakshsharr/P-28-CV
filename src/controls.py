@@ -7,14 +7,15 @@
 5. size      : released frames are EPIC_SIZE
 """
 import random
+import sys
 
 import cv2
 import numpy as np
 import pandas as pd
 from PIL import Image
 
-from common import (COCO, DATA, EPIC_SIZE, HAND, OBJECT, RESULTS, SWEEP, EpicVideo, frame_index, load_json,
-                    save_json, video_of)
+from common import (COCO, DATA, EPIC_SIZE, HAND, OBJECT, RESULTS, SWEEP, EpicVideo, frame_index, load_gt,
+                    load_json, save_json, video_of)
 from metrics import coco_ap, coco_from
 
 JOIN_SAMPLES, JOIN_RANGE = 300, 3
@@ -37,17 +38,29 @@ def check_identity_and_join(coco, mapping):
     return same, released.shape[1::-1], offsets
 
 
-def check_scorer(path):
-    gt = coco_from(load_json(path))
+def check_scorer(mode):
+    data, dropped = load_gt(mode)
+    gt = coco_from(data)
     dets = [{**a, "score": 1.0} for a in gt.dataset["annotations"]]
-    return {c: coco_ap(gt, dets, c) for c in (HAND, OBJECT)}
+    return {"ap": {c: coco_ap(gt, dets, c) for c in (HAND, OBJECT)}, "zero_area_boxes_dropped": dropped}
+
+
+def scorer_pass(scorer):
+    return all(ap == (1.0, 1.0) for m in scorer.values() for ap in m["ap"].values())
+
+
+def main_scorer_only():
+    """Re-run check 4 alone (needs only the sweep annotations, not the EPIC frames)."""
+    scorer = {m: check_scorer(m) for m in ("hos", "active")}
+    save_json({"pass": scorer_pass(scorer), **scorer}, RESULTS / "gate1_scorer.json")
+    print(f"scorer     {'PASS' if scorer_pass(scorer) else 'FAIL'}  {scorer}")
 
 
 def main():
     coco = load_json(SWEEP / "val_hos.json")
     same, size, offsets = check_identity_and_join(coco, load_json(DATA / "frame_mapping.json"))
     blur = pd.read_csv(RESULTS / "hand_stats.csv").groupby("N")[["laplacian", "tenengrad"]].median()
-    scorer = {m: check_scorer(SWEEP / f"val_{m}.json") for m in ("hos", "active")}
+    scorer = {m: check_scorer(m) for m in ("hos", "active")}
 
     n = len(coco["images"])
     checks = {
@@ -55,7 +68,7 @@ def main():
         "join": {"pass": offsets.count(0) == len(offsets), "offset_counts": {str(o): offsets.count(o) for o in set(offsets)}},
         "monotonic": {"pass": bool(blur.diff().dropna().lt(0).all().all()),
                       "median_by_N": blur.round(2).to_dict()},
-        "scorer": {"pass": all(ap == (1.0, 1.0) for m in scorer.values() for ap in m.values()), "ap": scorer},
+        "scorer": {"pass": scorer_pass(scorer), **scorer},
         "size": {"pass": tuple(size) == EPIC_SIZE, "released": list(size)},
     }
     save_json(checks, RESULTS / "gate1.json")
@@ -64,4 +77,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main_scorer_only() if sys.argv[1:] == ["scorer"] else main()

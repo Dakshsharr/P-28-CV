@@ -67,7 +67,7 @@ def hand_table(gt, dets):
         for i, a in enumerate(hands):
             p, v = matched.get(i, (None, 0.0))
             rows.append({"image_id": img_id, "ann_id": a["id"], "side_gt": a.get("handside"),
-                         "contact_gt": a.get("incontact"), "box_area": a["bbox"][2] * a["bbox"][3],
+                         "contact_gt": a.get("isincontact"), "box_area": a["bbox"][2] * a["bbox"][3],
                          "matched": p is not None, "iou": v,
                          "side_pred": p.get("side") if p else None, "contact_pred": p.get("contact") if p else None})
     return pd.DataFrame(rows)
