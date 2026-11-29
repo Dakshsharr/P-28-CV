@@ -22,9 +22,9 @@ from scipy.stats import mannwhitneyu  # noqa: E402
 from common import DATA, EXPOSURES, FPS, RESULTS, SWEEP, load_json, save_json  # noqa: E402
 
 FIG = RESULTS / "figures"
-NAMES = {"100doh": "100DOH", "visorhos": "VISOR-HOS", "frcnn": "Faster R-CNN (ours)"}
-COLORS = {"100doh": "#257de0", "visorhos": "#f47230", "frcnn": "#00b894"}
-MARKERS = {"100doh": "o", "visorhos": "s", "frcnn": "^"}
+NAMES = {"hands23": "Hands23", "100doh": "100DOH", "visorhos": "VISOR-HOS", "frcnn": "Faster R-CNN (ours)"}
+COLORS = {"hands23": "#257de0", "100doh": "#f2a600", "visorhos": "#f47230", "frcnn": "#00b894"}
+MARKERS = {"hands23": "o", "100doh": "D", "visorhos": "s", "frcnn": "^"}
 MS = [n * 1000 // FPS for n in EXPOSURES]
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 

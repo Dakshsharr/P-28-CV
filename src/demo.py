@@ -1,7 +1,7 @@
 """Demo video with live overlays: the same clip at N = 1 (20 ms) and N = 9 (180 ms), detector run on every frame.
 
 Boxes: left hand blue, right hand orange, contacted object green; hand labels show side, contact and score.
-Usage: python demo.py [visorhos|100doh|frcnn] [video_id] [seconds]
+Usage: python demo.py [visorhos|hands23|100doh|frcnn] [video_id] [seconds]
 """
 import subprocess
 import sys
@@ -23,6 +23,10 @@ def predictor(method):
         import infer_visorhos
         p = infer_visorhos.build("hos")
         return lambda bgr: infer_visorhos.detections(p(bgr)["instances"], "hos")
+    if method == "hands23":
+        import infer_hands23
+        p = infer_hands23.build()
+        return lambda bgr: infer_hands23.detections(p(bgr)["instances"])
     if method == "100doh":
         import infer_100doh
         from pathlib import Path
